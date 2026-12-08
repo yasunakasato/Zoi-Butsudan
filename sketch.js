@@ -1,6 +1,6 @@
 // ========================================================
 // STATE MACHINE:
-// "intro" -> "play" -> "eating" -> "kiss_ready" -> "photo_1" -> "photo_2" -> "photo_final"
+// "intro" -> "play" -> "eating" -> "kiss_ready" -> "photo_1" -> "photo_2" -> "last_day_intro" -> "photo_final"
 // ========================================================
 let appState = "intro";
 
@@ -143,6 +143,9 @@ function draw() {
       break;
     case "photo_2":
       drawPhotoScene(imgPhoto2);
+      break;
+    case "last_day_intro":
+      drawLastDayIntroScene();
       break;
     case "photo_final":
       drawFinalPhotoScene();
@@ -410,18 +413,55 @@ function drawKissReadyScene() {
 }
 
 // --------------------------------------------------
-// 5. MEMORY PHOTOS (IMG_0527.jpg & IMG_0528.jpg)
+// 5. MEMORY PHOTOS (IMG_0527.jpg & IMG_0528.jpg - Kissing Scene)
 // --------------------------------------------------
 function drawPhotoScene(img) {
   background(20);
-  cursor(HAND);
 
   let box = fitImageToScreen(img, 0.88);
   image(img, width / 2, height / 2, box.w, box.h);
+
+  // Clickable Paw Logo Button to go next
+  let btnX = width / 2;
+  let btnY = height / 2 + box.h * 0.38;
+  let isHovered = dist(mouseX, mouseY, btnX, btnY) < 40;
+  cursor(isHovered ? HAND : ARROW);
+
+  drawPawButton(btnX, btnY, 64, isHovered);
 }
 
 // --------------------------------------------------
-// 6. FINAL PHOTO SCENE (IMG_0529.jpg - Zoe's Last Day)
+// 6. ZOE'S LAST DAY INTRO PAGE
+// --------------------------------------------------
+function drawLastDayIntroScene() {
+  background(12, 10, 12);
+
+  let cx = width / 2;
+  let textY = height * 0.44;
+  let btnY = height * 0.62;
+
+  let isHovered = dist(mouseX, mouseY, cx, btnY) < 42;
+  cursor(isHovered ? HAND : ARROW);
+
+  // Main tribute text
+  push();
+  textAlign(CENTER, CENTER);
+  textFont("serif");
+  textStyle(ITALIC);
+  let fontSize = constrain(width * 0.055, 26, 52);
+  textSize(fontSize);
+
+  fill(255, 245, 245);
+  noStroke();
+  text("Zoe's last day of her life", cx, textY);
+  pop();
+
+  // Clickable Paw Logo Button to go to the last page
+  drawPawButton(cx, btnY, 70, isHovered);
+}
+
+// --------------------------------------------------
+// 7. FINAL PHOTO SCENE (IMG_0529.jpg - Zoe's Last Day)
 // --------------------------------------------------
 function drawFinalPhotoScene() {
   background(20);
@@ -459,6 +499,60 @@ function drawFinalPhotoScene() {
 // ========================================================
 // HELPERS & PROCEDURAL DRAWINGS
 // ========================================================
+function drawPawButton(x, y, baseSize, isHovered) {
+  push();
+  translate(x, y);
+
+  let pulse = sin(frameCount * 0.08) * 3.5;
+  let size = baseSize + pulse + (isHovered ? 5 : 0);
+
+  // Outer soft glow
+  noStroke();
+  fill(255, 190, 200, isHovered ? 130 : 75);
+  ellipse(0, 0, size + 16, size + 16);
+
+  // Button circle background
+  fill(isHovered ? color(255, 110, 140) : color(235, 85, 115));
+  stroke(255, 240, 245, 220);
+  strokeWeight(2);
+  ellipse(0, 0, size, size);
+
+  // Vector Paw Logo inside the button
+  noStroke();
+  fill(255, 250, 252);
+  let s = size * 0.012; // Scale factor for paw shapes
+
+  // Main bottom pad
+  ellipse(0, 8 * s, 22 * s, 17 * s);
+
+  // 4 Toe beans
+  push();
+  translate(-13 * s, -4 * s);
+  rotate(-0.35);
+  ellipse(0, 0, 8 * s, 11 * s);
+  pop();
+
+  push();
+  translate(-5 * s, -12 * s);
+  rotate(-0.12);
+  ellipse(0, 0, 8.5 * s, 12 * s);
+  pop();
+
+  push();
+  translate(5 * s, -12 * s);
+  rotate(0.12);
+  ellipse(0, 0, 8.5 * s, 12 * s);
+  pop();
+
+  push();
+  translate(13 * s, -4 * s);
+  rotate(0.35);
+  ellipse(0, 0, 8 * s, 11 * s);
+  pop();
+
+  pop();
+}
+
 function fitImageToScreen(img, scaleFactor = 0.88) {
   if (!img || img.width === 0) {
     return { w: width * scaleFactor, h: height * scaleFactor };
@@ -737,9 +831,25 @@ function mousePressed() {
       appState = "photo_1";
     }
   } else if (appState === "photo_1") {
-    appState = "photo_2";
+    let box = fitImageToScreen(imgPhoto1, 0.88);
+    let btnX = width / 2;
+    let btnY = height / 2 + box.h * 0.38;
+    if (dist(mouseX, mouseY, btnX, btnY) < 40) {
+      appState = "last_day_intro";
+    }
+  } else if (appState === "last_day_intro") {
+    let cx = width / 2;
+    let btnY = height * 0.62;
+    if (dist(mouseX, mouseY, cx, btnY) < 42) {
+      appState = "photo_2";
+    }
   } else if (appState === "photo_2") {
-    appState = "photo_final";
+    let box = fitImageToScreen(imgPhoto2, 0.88);
+    let btnX = width / 2;
+    let btnY = height / 2 + box.h * 0.38;
+    if (dist(mouseX, mouseY, btnX, btnY) < 40) {
+      appState = "photo_final";
+    }
   } else if (appState === "photo_final") {
     // Clicking the final photo loops back to the intro
     appState = "intro";
